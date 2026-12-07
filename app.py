@@ -234,9 +234,9 @@ class MusicApp(tk.Tk):
 
         self.sess_label.config(text=(
             f"Số phiên nghe: {len(s)}\n"
-            f"Phiên trung bình: {s['minutes'].mean():.0f} phút,\n"
+            f"Phiên trung bình: {s['minutes'].mean():.0f} phút, "
+            f"{s['tracks'].mean():.1f} bài\n"            
             f"Phiên trung vị: {s['minutes'].median():.0f} phút\n"
-            f"{s['tracks'].mean():.1f} bài\n"
             f"Phiên dài nhất: {s['minutes'].max():.0f} phút"))
 
         ax = self.sess_ax
