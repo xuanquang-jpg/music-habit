@@ -82,18 +82,7 @@ Pandas, ví dụ tổng phút nghe theo nghệ sĩ hoặc số lượt nghe theo
 điểm kết thúc trừ thời lượng đã nghe. Nếu khoảng cách giữa một bài và bài liền
 trước từ 30 phút trở lên, bài đó mở đầu một phiên mới.
 
-## 7. Một số nhận xét từ dữ liệu
-
-> Phần này nên cập nhật theo kết quả thật khi bạn hoàn thiện báo cáo.
-
-- Thói quen nghe tập trung vào khung giờ khuya, cao nhất quanh 23 giờ và kéo dài
-  đến khoảng 3 giờ sáng.
-- Tổng lượt nghe lớn hơn số bài khác nhau khoảng chín lần, cho thấy người dùng
-  có xu hướng nghe lặp lại các bài quen thuộc.
-- Phân bố độ dài phiên nghe lệch phải: phần lớn là các phiên ngắn dưới 15 phút,
-  xen kẽ một số ít phiên kéo dài nhiều giờ.
-
-## 8. Hướng dẫn cài đặt và chạy
+## 7. Hướng dẫn cài đặt và chạy
 
 **Yêu cầu:** Python 3.10 trở lên.
 
@@ -106,12 +95,14 @@ pip install -r requirements.txt
 python app.py
 ```
 
-Sau khi cửa sổ mở ra, nhấn **Chọn thư mục dữ liệu** và chọn thư mục `sample_data`
-để chạy thử với dữ liệu mẫu (8000 lượt nghe lấy ngẫu nhiên). Muốn phân tích dữ
-liệu của chính mình, hãy chọn thư mục chứa các tệp `StreamingHistory_music_*.json`
-tải từ Spotify (Account → Privacy settings → Download your data).
+(Trên macOS/Linux: `source venv/bin/activate`)
 
-## 9. Cấu trúc thư mục
+Sau khi cửa sổ mở ra, nhấn **Chọn thư mục dữ liệu** và chọn thư mục `sample_data`
+để chạy thử với dữ liệu mẫu (10000 lượt nghe lấy ngẫu nhiên). Nếu phân tích dữ
+liệu của cá nhân cần chọn thư mục chứa các tệp `StreamingHistory_music_*.json`
+tải từ Spotify (cần gửi yêu cầu xuất dữ liệu, mất khoảng 1 tuần chờ đợi)
+
+## 8. Cấu trúc thư mục
 
 ```
 music-habits/
@@ -130,7 +121,7 @@ và trả về bảng dữ liệu, không phụ thuộc vào giao diện; tệp 
 hiển thị. Cách tổ chức này giúp kiểm thử phần phân tích độc lập và có thể thay
 giao diện mà không phải viết lại phần xử lý.
 
-## 10. Hạn chế và hướng phát triển
+## 9. Hạn chế và hướng phát triển
 
 **Hạn chế**
 - Bản xuất dữ liệu một năm của Spotify không có thông tin bỏ qua bài, thiết bị
@@ -138,7 +129,7 @@ giao diện mà không phải viết lại phần xử lý.
   lượt nghe dở.
 - Thời gian trong dữ liệu là thời điểm kết thúc bài hát, nên giờ nghe được tính
   theo lúc kết thúc.
-- Ngưỡng 30 phút để tách phiên nghe là quy ước do tác giả chọn.
+- Quy ước khoảng nghỉ trên 30p để tách phiên nghe.
 - Dữ liệu cá nhân không được đưa lên kho mã nguồn vì lý do riêng tư.
 
 **Hướng phát triển**
