@@ -72,11 +72,14 @@ class MusicApp(tk.Tk):
 
     def show_overview(self):
         s = summary(self.df)
+        repeat = s['total_plays'] / s['unique_tracks']
+        short = self.df["is_short"].mean() * 100
         text = (f"Tổng lượt nghe: {s['total_plays']}\n"
                 f"Tổng giờ nghe: {s['total_hours']:.1f}\n"
                 f"Số nghệ sĩ khác nhau: {s['unique_artists']}\n"
                 f"Số bài khác nhau: {s['unique_tracks']}\n"
-                f"Trung bình mỗi ngày có nghe: {s['avg_per_day']:.0f} phút")
+                f"Trung bình mỗi ngày có nghe: {s['avg_per_day']:.0f} phút\n"
+                f"Tỷ lệ bỏ qua bài (nghe dưới 30 giây): {short:.1f}%")
         self.overview_label.config(text=text)
     def build_time_tab(self):
         top = ttk.Frame(self.tab_time)
@@ -94,6 +97,9 @@ class MusicApp(tk.Tk):
         self.time_fig = Figure(figsize=(7, 4), dpi=100)
         self.time_ax = self.time_fig.add_subplot(111)
         self.time_canvas = FigureCanvasTkAgg(self.time_fig, master=self.tab_time)
+        self.time_note = ttk.Label(self.tab_time, text="", wraplength=900,
+                                   justify="left", font=("Segoe UI", 11))
+        self.time_note.pack(side="bottom", anchor="w", padx=12, pady=8)
         self.time_canvas.get_tk_widget().pack(fill="both", expand=True,
                                               padx=10, pady=5)
     def build_artists_tab(self):
@@ -114,6 +120,9 @@ class MusicApp(tk.Tk):
         ttk.Scale(top, from_=5, to=20, orient="horizontal", length=180,
                   command=self.on_n_change).pack(side="left", padx=8)
         self.n_label.pack(side="left")
+        self.art_note = ttk.Label(self.tab_artists, text="", wraplength=900,
+                                  justify="left", font=("Segoe UI", 11))
+        self.art_note.pack(side="bottom", anchor="w", padx=12, pady=8)
 
         # Khung chia đôi: biểu đồ bên trái, bảng bài hát bên phải
         body = ttk.Frame(self.tab_artists)
@@ -158,18 +167,26 @@ class MusicApp(tk.Tk):
             ax.set_ylabel("Số lượt nghe")
             ax.set_xticks(range(0, 24, 2))
             ax.set_title("Số lượt nghe theo giờ trong ngày")
+            note = (f"Nhận xét: nghe nhiều nhất lúc {data.idxmax()} giờ "
+                    f"với {data.max()} lượt, nghe ít nhất lúc {data.idxmin()} giờ "
+                    f"với {data.min()} lượt.")
         elif choice == "Thứ trong tuần":
             data = plays_by_weekday(self.df)
             ax.bar(data.index, data.values)
             ax.set_ylabel("Số lượt nghe")
             ax.set_title("Số lượt nghe theo thứ trong tuần")
+            note = (f"Nhận xét: nghe nhiều nhất vào {data.idxmax()} ({data.max()} lượt), "
+                    f"ít nhất vào {data.idxmin()} ({data.min()} lượt).")
         else:
             data = minutes_by_month(self.df) / 60
             ax.plot(data.index, data.values, marker="o")
             ax.set_ylabel("Số giờ nghe")
             ax.set_title("Số giờ nghe theo tháng")
             ax.tick_params(axis="x", rotation=45)
-
+            note = (f"Nhận xét: tháng nghe nhiều nhất là {data.idxmax()} ({data.max():.0f} giờ), "
+                    f"ít nhất là {data.idxmin()} ({data.min():.0f} giờ). "
+                    f"Tháng đầu và cuối có thể chưa đủ ngày.")
+        self.time_note.config(text=note) 
         self.time_fig.tight_layout()
         self.time_canvas.draw()
     def on_n_change(self, value):
@@ -184,6 +201,12 @@ class MusicApp(tk.Tk):
         by = "plays" if self.artist_by.get() == "Số lượt" else "minutes"
 
         data = top_artists(self.df, n, by).sort_values()
+        total = len(self.df) if by == "plays" else self.df["minutes"].sum()
+        share = data.sum() / total * 100
+        unit = "lượt" if by == "plays" else "phút"
+        self.art_note.config(text=(
+            f"Nhận xét: nghệ sĩ đứng đầu là {data.index[-1]} ({data.values[-1]:.0f} {unit}). "
+            f"Top {n} nghệ sĩ chiếm {share:.0f}% tổng {unit} nghe."))
         ax = self.art_ax
         ax.clear()
         ax.barh(data.index, data.values)
@@ -231,13 +254,23 @@ class MusicApp(tk.Tk):
         if self.df is None:
             return
         s = sessions(self.df)
+        mean, med = s["minutes"].mean(), s["minutes"].median()
+        short = (s["minutes"] < 15).mean() * 100
+        if mean > med * 1.3:
+            kind = ("phân bố lệch phải: phần lớn phiên ngắn, một số ít phiên rất dài "
+                    "kéo trung bình lên cao hơn trung vị")
+        else:
+            kind = "trung bình gần trung vị, các phiên có độ dài khá đồng đều"
+        note = (f"Nhận xét: {short:.0f}% số phiên dưới 15 phút; trung bình {mean:.0f} phút, "
+                f"trung vị {med:.0f} phút, nên {kind}.")
 
         self.sess_label.config(text=(
             f"Số phiên nghe: {len(s)}\n"
             f"Phiên trung bình: {s['minutes'].mean():.0f} phút, "
             f"{s['tracks'].mean():.1f} bài\n"            
             f"Phiên trung vị: {s['minutes'].median():.0f} phút\n"
-            f"Phiên dài nhất: {s['minutes'].max():.0f} phút"))
+            f"Phiên dài nhất: {s['minutes'].max():.0f} phút"
+            + "\n" + note))
 
         ax = self.sess_ax
         ax.clear()
